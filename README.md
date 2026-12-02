@@ -1,10 +1,20 @@
-# A320neo · Airframe Lab
+<p align="center">
+  <a href="https://lihuoyu.github.io/A320/">
+    <img src="./docs/previews/preview.png" alt="A320 Three.js · 在线演示预览" width="100%">
+  </a>
+</p>
+
+<h1 align="center">A320 Three.js</h1>
+
+<p align="center">
+  <b>A320neo · Airframe Lab</b> —— 纯 Three.js、零外部模型的交互式机体拆解实验室
+</p>
+
+<p align="center">
+  <a href="https://lihuoyu.github.io/A320/"><b>▶ 打开在线演示（GitHub Pages）</b></a>
+</p>
 
 > 一架**完全由代码生成**的 A320neo。没有导入任何 3D 模型文件——机身、发动机内部、起落架、增升装置、涡系、驾驶舱屏幕，全部是实时算出来的几何。
-
-**▶ [在线体验](https://lihuoyu.github.io/A320/)**（部署说明见下方「本地运行」）
-
-![A320neo Airframe Lab 预览](./docs/previews/preview.png)
 
 ## 这是什么
 
