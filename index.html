@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#05090c">
+  <title>A320neo · Airframe Lab</title>
+  <meta name="description" content="A320neo 交互式程序化机体拆解实验室：纯 Three.js 生成，无外部 3D 模型。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2305090c'/%3E%3Cpath d='M10 35.5 27 30l6-15 3 .4-1.7 14.3 15 .8 3-4.5 2 .2-1.6 6.3 1.6 6.3-2 .2-3-4.5-15 .8 1.7 14.3-3 .4-6-15-17-4.5z' fill='%2385e6f2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css?v=156">
+</head>
+<body>
+  <svg class="svg-sprite" aria-hidden="true">
+    <symbol id="i-plane" viewBox="0 0 24 24"><path d="M2.2 13.4 9 11.2l2.5-7.1 1.4.1-.8 6.6 6.8.3 1.7-2.3 1 .1-.8 2.8.8 2.8-1 .1-1.7-2.3-6.8.3.8 6.6-1.4.1L9 12.2l-6.8 2.2z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 2.7 8.4 4.8v9L12 21.3 3.6 16.5v-9L12 2.7Z"/><path d="m3.9 7.3 8.1 4.6 8.1-4.6M12 11.9v9"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/></symbol>
+    <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M3.2 11a8.8 8.8 0 1 1 2.6 6.2"/><path d="M3 5.5V11h5.5"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 9V4h5M20 15v5h-5"/><path d="M5.2 17.8A8.5 8.5 0 0 0 20 12M18.8 6.2A8.5 8.5 0 0 0 4 12"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7V5Z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+    <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 0 1 4.8 1c0 1.8-2.4 2-2.4 3.7"/><path d="M12 17.2h.01"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><path d="M8 12h8M12 8v8"/></symbol>
+    <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4.5 17a8.5 8.5 0 1 1 15 0"/><path d="m12 13 4-4M6.5 17h11"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13.4 2.4 5.2 13.3h5.5l-1 8.3 8.3-11.1h-5.4l.8-8.1Z"/></symbol>
+    <symbol id="i-door" viewBox="0 0 24 24"><path d="M5.2 21V4.6A1.6 1.6 0 0 1 6.8 3H17a1 1 0 0 1 1 1v17"/><path d="M3.2 21h17.6"/><path d="M14.4 12h.01"/></symbol>
+    <symbol id="i-hyd" viewBox="0 0 24 24"><path d="M12 2.8c3.2 4.2 6.2 7.4 6.2 11.2a6.2 6.2 0 0 1-12.4 0C5.8 10.2 8.8 7 12 2.8Z"/><path d="M8.9 14.3h6.2M12 11.2v6.2"/></symbol>
+    <symbol id="i-fuel" viewBox="0 0 24 24"><path d="M4 20V6.6A1.6 1.6 0 0 1 5.6 5h6.8A1.6 1.6 0 0 1 14 6.6V20"/><path d="M2.6 20h13.4"/><path d="M14 10.4h2.4l2.8 2.9v4.4a1.5 1.5 0 0 1-1.5 1.5h-.6"/><path d="M7 8.6h4"/></symbol>
+    <symbol id="i-fly" viewBox="0 0 24 24"><path d="M2.4 16.8 12 12.5l9.6 4.3v1.6L12 15.8l-9.6 2.6v-1.6Z"/><path d="M12 12.2V3.2"/><path d="M8.8 6.2 12 3l3.2 3.2"/></symbol>
+    <symbol id="i-wind" viewBox="0 0 24 24"><path d="M3 8.2h11a2.7 2.7 0 1 0-2.7-2.7"/><path d="M3 12.2h15.2a2.7 2.7 0 1 1-2.7 2.7"/><path d="M3 16.4h7.2a2.2 2.2 0 1 1-2.2 2.2"/></symbol>
+    <symbol id="i-airfoil" viewBox="0 0 24 24"><path d="M3 15.4c1.5-2.7 4.5-4.2 8.6-4.2 3.6 0 6.6.8 9.4 2.3-2.2 2-5.4 3.1-9.4 3.1-3.6 0-6.6-.4-8.6-1.2Z"/><path d="M2 9.4c3.2-1.9 6.9-2.7 10.9-2.7 3 0 5.7.4 8.1 1.3"/><path d="M4.4 19.6c3.3.7 6.9.8 10.6.3"/></symbol>
+  </svg>
+
+  <div class="app" id="app">
+    <div class="bg-ambient" aria-hidden="true">
+      <div class="bg-glow bg-glow-a"></div>
+      <div class="bg-glow bg-glow-b"></div>
+      <div class="bg-grid"></div>
+      <div class="bg-vignette"></div>
+      <div class="bg-scan"></div>
+    </div>
+
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark"><svg class="icon"><use href="#i-plane"></use></svg></span>
+        <span class="brand-type"><strong>A320<span>neo</span></strong><small>AIRFRAME LAB / BUILD 23 · 飞控</small></span>
+      </div>
+      <div class="flight-strip">
+        <span><i class="live-dot"></i> STATIC DISPLAY</span>
+        <span>A320-200N</span>
+        <span>MSN 320.01</span>
+        <span>HANGAR 04</span>
+      </div>
+      <div class="top-actions">
+        <span class="telemetry"><i></i> STRUCTURAL MODEL / REALTIME</span>
+        <button type="button" class="icon-button" id="helpToggle" aria-label="帮助与数据来源" title="帮助 (H)">
+          <svg class="icon"><use href="#i-help"></use></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="stage">
+      <div class="webgl" id="webgl"></div>
+      <div class="stage-shade" aria-hidden="true"></div>
+      <div class="stage-corners" aria-hidden="true">
+        <span class="corner corner-tl">AIRFRAME STUDY / 01</span>
+        <span class="corner corner-tr">SCALE 1:1 · Y+ UP</span>
+        <span class="corner corner-bl">GEAR DOWN · STATIC</span>
+        <span class="corner corner-br">PUBLIC DATA / VISUAL STUDY</span>
+      </div>
+      <div class="center-reticle" aria-hidden="true"><i></i><b></b><span>A320NEO</span></div>
+
+      <svg class="label-svg" id="labelSvg" aria-hidden="true"></svg>
+      <div class="labels" id="labels" aria-live="polite"></div>
+
+      <button type="button" class="panel-tab panel-tab--left" id="bomTab" aria-label="展开部件清单" aria-expanded="false">
+        <svg class="icon"><use href="#i-chevron"></use></svg><span>部件</span>
+      </button>
+
+      <aside class="bom-panel is-collapsed" id="bomPanel" aria-label="部件清单">
+        <div class="panel-topline"><i class="status-dot"></i> SYSTEMS MANIFEST <span id="bomCount">/ 21</span></div>
+        <div class="bom-heading">
+          <h2>机体<br><em>总成</em></h2>
+          <span class="bom-version">BUILD<br><b>15</b></span>
+        </div>
+        <div class="bom-filters" id="bomFilters" role="tablist" aria-label="部件分类">
+          <button type="button" class="is-active" data-filter="all" role="tab" aria-selected="true">全部</button>
+          <button type="button" data-filter="airframe" role="tab" aria-selected="false">机体</button>
+          <button type="button" data-filter="propulsion" role="tab" aria-selected="false">动力</button>
+          <button type="button" data-filter="systems" role="tab" aria-selected="false">系统</button>
+          <button type="button" data-filter="gear" role="tab" aria-selected="false">起落架</button>
+        </div>
+        <div class="bom-list" id="bomList" role="listbox" aria-label="可交互部件"></div>
+        <div class="bom-foot">
+          <span class="bom-foot-key">LMB</span> 选择部件
+          <span class="bom-foot-key">DRAG</span> 旋转视角
+        </div>
+      </aside>
+
+      <button type="button" class="panel-tab panel-tab--right" id="detailTab" aria-label="展开机型简报" aria-expanded="false">
+        <svg class="icon"><use href="#i-chevron"></use></svg><span>简报</span>
+      </button>
+
+      <aside class="detail-panel is-collapsed" id="detailPanel" aria-label="部件详情">
+        <div class="detail-overview" id="overviewState">
+          <div class="panel-topline"><i class="status-dot"></i> TYPE BRIEF <span>/ A20N</span></div>
+          <div class="overview-heading">
+            <span class="overview-index">A320<span>neo</span></span>
+            <h1>单通道<br><em>空中客车。</em></h1>
+          </div>
+          <p class="overview-copy">一个由代码生成的轻量级机体研究。把整架飞机拆成可阅读的 21 个总成，观察机翼、动力、起落架与客舱如何组合在一起。</p>
+          <div class="overview-specs" id="overviewSpecs"></div>
+          <div class="overview-actions">
+            <button type="button" class="button button-primary" id="overviewPlay">
+              <span class="button-icon"><svg class="icon"><use href="#i-play"></use></svg></span>
+              <span>播放整机拆解<small>SEVEN-SECOND SEQUENCE</small></span>
+            </button>
+            <button type="button" class="button button-ghost" id="overviewTour">
+              <svg class="icon"><use href="#i-compass"></use></svg><span>开始导览</span>
+            </button>
+          </div>
+          <div class="overview-note"><span>21</span> ASSEMBLIES <i></i> <span>1:1</span> PROCEDURAL AIRFRAME</div>
+        </div>
+
+        <div class="detail-part" id="partState" hidden>
+          <div class="detail-part-top">
+            <button type="button" class="back-button" id="partBack"><svg class="icon"><use href="#i-arrow"></use></svg> 全部部件</button>
+            <span class="part-number" id="partIndex">01 / 21</span>
+            <button type="button" class="part-collapse" id="partCollapse" aria-expanded="true" aria-label="收起详情">
+              <svg class="icon"><use href="#i-chevron"></use></svg><span id="partCollapseLabel">收起</span>
+            </button>
+          </div>
+          <span class="part-kicker" id="partKicker">STRUCTURE / PRIMARY</span>
+          <h2 id="partName">左机翼</h2>
+          <div class="part-en" id="partEn">PORT WING</div>
+          <p class="part-summary" id="partSummary"></p>
+          <div class="part-specs" id="partSpecs"></div>
+          <p class="part-description" id="partDescription"></p>
+          <section class="module-panel" id="modulePanel" hidden aria-label="内部模块交互">
+            <div class="module-panel-head">
+              <span><i></i> <b id="moduleTitle">CORE INSPECTOR</b></span>
+              <em id="moduleState">ALL</em>
+            </div>
+            <div class="module-chips" id="moduleChips"></div>
+            <p class="module-desc" id="moduleDesc"></p>
+            <div class="module-tools" id="moduleTools"></div>
+          </section>
+          <div class="part-actions">
+            <button type="button" class="button button-small button-primary" id="partFocus">
+              <svg class="icon"><use href="#i-scan"></use></svg><span>聚焦观察</span>
+            </button>
+            <button type="button" class="button button-small button-ghost" id="partSequence">
+              <svg class="icon"><use href="#i-play"></use></svg><span>拆解此部件</span>
+            </button>
+          </div>
+          <div class="part-foot">PUBLIC DATA · VISUAL RECONSTRUCTION</div>
+        </div>
+      </aside>
+
+      <aside class="elec-panel" id="elecPanel" hidden aria-label="电力系统">
+        <div class="elec-head">
+          <span class="panel-topline"><i class="status-dot"></i> ELECTRICAL <span>/ ATA 24</span></span>
+          <button type="button" class="mini-close" id="elecClose" aria-label="关闭电力系统"><svg class="icon"><use href="#i-close"></use></svg></button>
+        </div>
+        <h2 class="elec-title">电力系统<em>ELECTRICAL POWER</em></h2>
+        <svg class="elec-diagram" id="elecDiagram" viewBox="0 0 304 252" aria-hidden="true"></svg>
+        <div class="elec-switches" id="elecSwitches"></div>
+        <div class="elec-status" id="elecStatus"></div>
+        <p class="elec-note">示意性电源分配：两台发动机驱动发电机、APU 发电机、双电池与交直流汇流条之间的供电路径。电压、频率与负载为演示值，不是真实电气参数。</p>
+      </aside>
+
+      <aside class="elec-panel hyd-panel" id="hydPanel" hidden aria-label="液压系统">
+        <div class="elec-head">
+          <span class="panel-topline"><i class="status-dot"></i> HYDRAULIC <span>/ ATA 29</span></span>
+          <button type="button" class="mini-close" id="hydClose" aria-label="关闭液压系统"><svg class="icon"><use href="#i-close"></use></svg></button>
+        </div>
+        <h2 class="elec-title">液压系统<em>HYDRAULIC POWER</em></h2>
+        <div class="hyd-circuits" id="hydCircuits"></div>
+        <div class="elec-switches" id="hydSwitches"></div>
+        <div class="elec-status" id="hydStatus"></div>
+        <p class="elec-note">示意性液压分配：Green / Blue / Yellow 三套独立回路，分别由发动机泵、电动泵和 PTU 供压，为起落架、飞控和刹车提供压力。压力值为演示值，不是真实液压参数。</p>
+      </aside>
+
+      <aside class="elec-panel fuel-panel" id="fuelPanel" hidden aria-label="燃油系统">
+        <div class="elec-head">
+          <span class="panel-topline"><i class="status-dot"></i> FUEL <span>/ ATA 28</span></span>
+          <button type="button" class="mini-close" id="fuelClose" aria-label="关闭燃油系统"><svg class="icon"><use href="#i-close"></use></svg></button>
+        </div>
+        <h2 class="elec-title">燃油系统<em>FUEL</em></h2>
+        <div class="hyd-circuits" id="fuelTanks"></div>
+        <div class="elec-switches" id="fuelSwitches"></div>
+        <div class="elec-status" id="fuelStatus"></div>
+        <p class="elec-note">示意性燃油分配：左右机翼油箱与中央油箱经四个供油泵向两台发动机供油，交输活门可在单侧失效时把另一侧的油转过来。油量与容量为演示值（总容量约 18,700 kg）。</p>
+      </aside>
+      <aside class="elec-panel flight-panel" id="flightPanel" hidden aria-label="飞行演示">
+        <div class="elec-head">
+          <span class="panel-topline"><i class="status-dot"></i> FLIGHT TEST / ATA 05</span>
+          <button type="button" class="mini-close" id="flightClose" aria-label="关闭飞行演示"><svg class="icon"><use href="#i-close"></use></svg></button>
+        </div>
+        <h2 class="elec-title">起飞与降落 <em>TAKEOFF / LANDING</em></h2>
+        <p class="flight-lede">整机沿跑道加速、抬前轮离地、收轮收襟翼爬升；降落时放轮、襟翼全展、拉平接地、扰流板与反推减速。气流用粒子流线表达。</p>
+        <div class="flight-actions">
+          <button type="button" class="flight-btn" id="flightTakeoff">起飞<small>TAKEOFF</small></button>
+          <button type="button" class="flight-btn" id="flightLanding">降落<small>LANDING</small></button>
+          <button type="button" class="flight-btn flight-btn-ghost" id="flightStop">结束<small>STOP</small></button>
+          <button type="button" class="flight-btn flight-btn-jump" id="flightCruise">直达巡航<small>CLIMB TO CRUISE · 跳过滑跑与爬升</small></button>
+        </div>
+        <div class="elec-status flight-status" id="flightStatus"></div>
+        <div class="flight-windbox">
+          <div class="fw-head"><span><i class="status-dot"></i> RELATIVE WIND / 相对气流</span><b id="flightWindSpeed">0 kt</b></div>
+          <svg class="fw-dial" id="flightWindDial" viewBox="0 0 120 72" aria-hidden="true">
+            <g stroke="rgba(140,232,242,.16)" fill="none">
+              <path d="M10 56h100M60 56V14"/>
+              <circle cx="60" cy="56" r="26" stroke-dasharray="2 5"/>
+            </g>
+            <g id="fwArrow" transform="rotate(0 60 56)">
+              <path d="M60 14 54 28h12L60 14Z" fill="#8ce8f2"/>
+              <path d="M60 28v28" stroke="#8ce8f2" stroke-width="2"/>
+            </g>
+            <text x="60" y="68" text-anchor="middle" fill="#5f7f88" font-size="6" font-family="monospace" letter-spacing="1">HEADING 000</text>
+          </svg>
+        </div>
+        <p class="elec-note">风场是相对气流：机体静止时风从机头吹来；一旦加速，流线密度、长度与涡流强度都随空速提高。风只做视觉表达，不参与气动力解算。</p>
+      </aside>
+
+      <aside class="flow-section" id="flowSection" hidden aria-label="机翼断面流场">
+        <div class="fs-head">
+          <span class="panel-topline"><i class="status-dot"></i> SECTION A-A <span>/ WING PROFILE</span></span>
+          <div class="fs-head-actions">
+            <button type="button" class="fs-switch is-on" id="wakeToggle" data-wake-toggle role="switch" aria-checked="true" aria-label="尾迹线开关" title="尾迹线开关（L 键）"><i></i><span>尾迹 WAKE</span></button>
+            <button type="button" class="mini-close" id="flowSectionClose" aria-label="关闭断面图"><svg class="icon"><use href="#i-close"></use></svg></button>
+          </div>
+        </div>
+        <canvas id="flowCanvas" class="fs-canvas" width="1040" height="600" aria-label="机翼断面流场动画"></canvas>
+        <div class="fs-foot">
+          <span><i class="fs-dot is-up"></i>上表面 加速 · 低压</span>
+          <span><i class="fs-dot is-lo"></i>下表面 减速 · 高压</span>
+          <b id="fsReadout">WIND TUNNEL · α 6.0°</b>
+        </div>
+      </aside>
+
+
+      <aside class="elec-panel door-panel" id="doorPanel" hidden aria-label="舱门与地面服务">
+        <div class="elec-head">
+          <span class="panel-topline"><i class="status-dot"></i> DOORS <span>/ ATA 52</span></span>
+          <button type="button" class="mini-close" id="doorClose" aria-label="关闭舱门面板"><svg class="icon"><use href="#i-close"></use></svg></button>
+        </div>
+        <h2 class="elec-title">舱门<em>PASSENGER &amp; CARGO</em></h2>
+        <div class="door-list" id="doorList"></div>
+        <div class="elec-switches door-bulk">
+          <button type="button" class="elec-switch" id="doorAllOpen">全部打开<small>OPEN ALL</small></button>
+          <button type="button" class="elec-switch" id="doorAllClose">全部关闭<small>CLOSE ALL</small></button>
+        </div>
+        <div class="door-cabin-title">客舱构型 <span>CABIN LAYOUT · INTERIOR</span></div>
+        <div class="elec-switches door-bulk" id="cabinLayout"></div>
+        <button type="button" class="elec-switch door-ground" id="doorGround" aria-pressed="false">
+          地面服务<small>GROUND SERVICE · 先对接再开门</small>
+        </button>
+        <div class="elec-status" id="doorStatus"></div>
+        <p class="elec-note">舱门为视觉化开合：门板绕铰链外摆，机身开口用深色内衬与客舱暖光示意，并未真正切割蒙皮。翼上出口保持关闭。</p>
+      </aside>
+
+      <div class="hint-chip" id="hintChip" hidden>
+        <span class="hint-pulse"></span>
+        <span>点击任意部件查看结构 <b>/</b> 拖动旋转机体</span>
+        <button type="button" id="hintClose" aria-label="关闭提示"><svg class="icon"><use href="#i-close"></use></svg></button>
+      </div>
+
+
+      <div class="flight-hud" id="flightHud" hidden aria-hidden="true">
+        <div class="fh-phase" id="fhPhase">TAKEOFF</div>
+        <div class="fh-grid">
+          <div class="fh-item"><span>GS</span><b id="fhGs">0</b><i>kt</i></div>
+          <div class="fh-item"><span>ALT</span><b id="fhAlt">0</b><i>ft</i></div>
+          <div class="fh-item"><span>PITCH</span><b id="fhPitch">0.0</b><i>deg</i></div>
+          <div class="fh-item"><span>AOA</span><b id="fhAoa">0.0</b><i>deg</i></div>
+          <div class="fh-item fh-winditem"><span>REL WIND</span><b id="fhWind">000/00</b></div>
+        </div>
+      </div>
+      <div class="stage-readout" aria-hidden="true">
+        <span>ALT <b>000</b></span>
+        <span>GS <b>000</b></span>
+        <span id="stageMode">ASSEMBLED</span>
+      </div>
+
+      <div class="flow-toggles" id="flowToggles" aria-label="气流图层开关">
+        <span class="flow-toggles-head"><i class="status-dot"></i> FLOW LAYERS</span>
+        <button type="button" class="fs-switch is-on" id="vortexToggle" role="switch" aria-checked="true" aria-label="涡流粒子开关" title="涡流粒子开关（V 键）"><i></i><span>涡流 VORTEX</span></button>
+        <button type="button" class="fs-switch is-on" id="wingToggle" role="switch" aria-checked="true" aria-label="机翼表面流线开关" title="机翼表面流线开关（W 键）"><i></i><span>翼面流线 WING</span></button>
+        <button type="button" class="fs-switch is-on" id="wakeToggleDock" data-wake-toggle role="switch" aria-checked="true" aria-label="尾迹线开关" title="尾迹线开关（L 键）"><i></i><span>尾迹 WAKE</span></button>
+      </div>
+    </main>
+
+    <footer class="dock">
+      <div class="dock-cluster dock-left">
+        <button type="button" class="dock-button" id="explodeToggle" aria-pressed="false">
+          <span class="dock-icon"><svg class="icon"><use href="#i-cube"></use></svg></span>
+          <span class="dock-label">拆解视图<small>EXPLODE</small></span>
+        </button>
+        <button type="button" class="dock-button" id="xrayToggle" aria-pressed="false">
+          <span class="dock-icon"><svg class="icon"><use href="#i-eye"></use></svg></span>
+          <span class="dock-label">X-RAY<small>透视机体</small></span>
+        </button>
+        <span class="dock-sep" aria-hidden="true"></span>
+        <button type="button" class="dock-button" id="elecToggle" aria-pressed="false">
+          <span class="dock-icon"><svg class="icon"><use href="#i-bolt"></use></svg></span>
+          <span class="dock-label">电力系统<small>ELECTRICAL</small></span>
+        </button>
+        <button type="button" class="dock-button" id="hydToggle" aria-pressed="false">
+          <span class="dock-icon"><svg class="icon"><use href="#i-hyd"></use></svg></span>
+          <span class="dock-label">液压系统<small>HYDRAULIC</small></span>
+        </button>
+        <button type="button" class="dock-button" id="fuelToggle" aria-pressed="false">
+          <span class="dock-icon"><svg class="icon"><use href="#i-fuel"></use></svg></span>
+          <span class="dock-label">燃油系统<small>FUEL</small></span>
+        </button>
+        <button type="button" class="dock-button" id="doorToggle" aria-pressed="false">
+          <span class="dock-icon"><svg class="icon"><use href="#i-door"></use></svg></span>
+          <span class="dock-label">舱门<small>DOORS</small></span>
+        </button>
+        <span class="dock-sep" aria-hidden="true"></span>
+        <div class="dock-more" id="dockMore">
+          <button type="button" class="dock-button" id="moreToggle" aria-haspopup="true" aria-expanded="false">
+            <span class="dock-icon"><svg class="icon"><use href="#i-layers"></use></svg></span>
+            <span class="dock-label">更多<small>MORE</small></span>
+          </button>
+          <div class="dock-more-menu" id="moreMenu" hidden>
+            <button type="button" class="dock-button" id="autoToggle" aria-pressed="false">
+              <span class="dock-icon"><svg class="icon"><use href="#i-rotate"></use></svg></span>
+              <span class="dock-label">自动旋转<small>AUTO ORBIT</small></span>
+            </button>
+            <button type="button" class="dock-button" id="nightToggle" aria-pressed="false">
+              <span class="dock-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></span>
+              <span class="dock-label">夜航<small>NIGHT</small></span>
+            </button>
+            <button type="button" class="dock-button" id="flyToggle" aria-pressed="false">
+              <span class="dock-icon"><svg class="icon"><use href="#i-fly"></use></svg></span>
+              <span class="dock-label">飞行演示<small>FLIGHT DEMO</small></span>
+            </button>
+            <button type="button" class="dock-button" id="flowToggle" aria-pressed="false">
+              <span class="dock-icon"><svg class="icon"><use href="#i-airfoil"></use></svg></span>
+              <span class="dock-label">机翼气流<small>WING FLOW</small></span>
+            </button>
+            <button type="button" class="dock-button" id="tourToggle" aria-pressed="false">
+              <span class="dock-icon"><svg class="icon"><use href="#i-compass"></use></svg></span>
+              <span class="dock-label">结构导览<small>GUIDED TOUR</small></span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="depth-control">
+        <div class="depth-head">
+          <span><i class="status-dot"></i> TEARDOWN DEPTH</span>
+          <b id="depthValue">00%</b>
+        </div>
+        <div class="range-wrap">
+          <input type="range" id="depthRange" min="0" max="100" value="0" step="1" aria-label="拆解深度">
+        </div>
+        <div class="depth-scale"><span>ASSEMBLED</span><span>OPEN AIRFRAME</span></div>
+      </div>
+
+      <div class="dock-cluster dock-right">
+        <button type="button" class="dock-button dock-button-accent" id="playSequence">
+          <span class="dock-icon"><svg class="icon"><use href="#i-play"></use></svg></span>
+          <span class="dock-label">拆解序列<small>PLAY TEARDOWN</small></span>
+        </button>
+        <button type="button" class="dock-button" id="resetView">
+          <span class="dock-icon"><svg class="icon"><use href="#i-reset"></use></svg></span>
+          <span class="dock-label">重置视角<small>RESET</small></span>
+        </button>
+      </div>
+    </footer>
+
+    <section class="tour-card" id="tourCard" hidden aria-label="结构导览">
+      <div class="tour-head"><span class="panel-topline"><i class="status-dot"></i> GUIDED TOUR <span id="tourStep">/ 01</span></span><button type="button" id="tourExit" class="mini-close" aria-label="退出导览"><svg class="icon"><use href="#i-close"></use></svg></button></div>
+      <span class="tour-kicker" id="tourKicker">OVERVIEW</span>
+      <h3 id="tourTitle">一架飞机的<br>结构逻辑</h3>
+      <p id="tourText"></p>
+      <div class="tour-foot">
+        <div class="tour-dots" id="tourDots"></div>
+        <div class="tour-actions">
+          <button type="button" class="tour-nav" id="tourPrev" aria-label="上一步"><svg class="icon"><use href="#i-chevron"></use></svg></button>
+          <button type="button" class="tour-next" id="tourNext">下一步 <svg class="icon"><use href="#i-arrow"></use></svg></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="player" id="player" hidden aria-label="拆解序列播放器">
+      <div class="player-head">
+        <span class="panel-topline"><i class="status-dot"></i> TEARDOWN SEQUENCE <span id="playerPhase">/ STANDBY</span></span>
+        <button type="button" class="mini-close" id="playerClose" aria-label="关闭播放器"><svg class="icon"><use href="#i-close"></use></svg></button>
+      </div>
+      <div class="player-body">
+        <button type="button" class="play-button" id="playerPlay" aria-label="播放或暂停"><svg class="icon"><use href="#i-pause"></use></svg></button>
+        <div class="player-track">
+          <div class="player-title" id="playerTitle">整机拆解 / FULL AIRFRAME</div>
+          <input type="range" id="playerRange" min="0" max="1000" value="0" step="1" aria-label="拆解序列时间轴">
+        </div>
+        <span class="player-time" id="playerTime">00:00 / 00:07</span>
+      </div>
+    </section>
+
+    <div class="hover-tip" id="hoverTip" hidden>
+      <span class="hover-tip-index" id="hoverTipIndex">01</span>
+      <span class="hover-tip-copy"><b id="hoverTipName">左机翼</b><small id="hoverTipEn">PORT WING</small></span>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <div class="loader" id="loader">
+    <div class="loader-line-art" aria-hidden="true">
+      <svg viewBox="0 0 640 220" preserveAspectRatio="xMidYMid meet">
+        <path class="lo-line" d="M25 145h112l87-24 69-76 24 1-20 72 192 10 43-33 24 2-23 34 23 34-24 2-43-33-192 10 20 72-24 1-69-76-87-24H25Z"/>
+        <path class="lo-axis" d="M24 188h592M320 18v190"/>
+        <circle class="lo-circle" cx="320" cy="110" r="96"/>
+      </svg>
+      <span class="loader-axis-x">X / SPAN</span>
+      <span class="loader-axis-y">Y / UP</span>
+    </div>
+    <div class="loader-content">
+      <span class="loader-kicker">AIRFRAME LAB / BUILD 23 · 飞控</span>
+      <h1>A320<span>neo</span></h1>
+      <div class="loader-sub">PROCEDURAL AIRFRAME / STRUCTURAL STUDY</div>
+      <div class="loader-track"><i id="loaderBar"></i></div>
+      <div class="loader-meta"><span id="loaderStatus">INITIALIZING AIRFRAME</span><b id="loaderPercent">00</b></div>
+    </div>
+    <div class="loader-foot"><span>AIRBUS A320-200N</span><span>37.57 M / 35.80 M</span><span>ALL GEOMETRY GENERATED IN CODE</span></div>
+  </div>
+
+  <div class="modal-backdrop" id="helpModal" hidden>
+    <section class="help-modal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <button type="button" class="modal-close" id="helpClose" aria-label="关闭帮助"><svg class="icon"><use href="#i-close"></use></svg></button>
+      <div class="help-heading">
+        <span class="panel-topline"><i class="status-dot"></i> FIELD MANUAL <span>/ 01</span></span>
+        <h2 id="helpTitle">如何阅读<br>这台机体。</h2>
+        <p>一个面向阅读的轻量级 A320neo 结构研究。所有几何、涂装、面板线和内饰均由 Three.js 与 Canvas 代码生成，没有导入外部 3D 模型。</p>
+      </div>
+      <div class="help-grid">
+        <div class="help-block">
+          <span class="help-label">CONTROLS / 操作</span>
+          <div class="control-table">
+            <div><span>旋转视角</span><b>拖动</b></div>
+            <div><span>缩放 / 推近</span><b>滚轮 · 双指</b></div>
+            <div><span>平移视点</span><b>右键拖动</b></div>
+            <div><span>选择部件</span><b>单击模型 / 标签 / 清单</b></div>
+            <div><span>拆解深度</span><b>底部滑杆</b></div>
+            <div><span>发动机模块</span><b>点选核心 / 面板 chip</b></div>
+            <div><span>起落架机构</span><b>压缩 / 转向 / 收放</b></div>
+            <div><span>飞行控制面</span><b>选中机翼 / 平尾 / 垂尾</b></div>
+            <div><span>电力系统</span><b>底部 ELEC 按钮</b></div>
+            <div><span>液压系统</span><b>底部 HYD 按钮</b></div>
+            <div><span>燃油系统</span><b>底部 FUEL 按钮</b></div>
+            <div><span>舱门 / 地面服务</span><b>底部 DOORS 按钮</b></div>
+            <div><span>起飞 / 降落演示</span><b>底部 FLIGHT 按钮</b></div>
+            <div><span>直达巡航高度</span><b>FLIGHT 面板「直达巡航」/ G 键</b></div>
+            <div><span>气流图层</span><b>涡流 V / 翼面流线 W / 尾迹 L</b></div>
+            <div><span>机翼断面流场</span><b>底部 WING FLOW / F 键</b></div>
+            <div><span>拆解 / 自动旋转 / 重置</span><b>E / Space / R</b></div>
+            <div><span>帮助</span><b>H</b></div>
+          </div>
+        </div>
+        <div class="help-block">
+          <span class="help-label">THE BUILD / 本期内容</span>
+          <ul class="help-list">
+            <li><b>BUILD 23 · 电传飞控</b><span>这一版把飞机从「放录像」升级成「真的会飞」。原来 FLIGHT 演示是两段预录的关键帧（TAKEOFF_KEYS / LANDING_KEYS），姿态靠 `sin(t·0.4)` 假装滚转、PFD 的坡度是副翼输入乘个系数「画」出来的 —— 飞机不响应输入，只是播放动画。现在新增 <b>js/fbw.js</b>，一条完整的电传飞控闭环：<b>侧杆输入 → 法则 → 舵面 → 气动力矩 → 机体姿态 → 反馈回法则</b>。① <b>法则层</b>：Normal Law 的俯仰是 C* 法则（杆位移 → 目标过载 nz，杆回中回到 1g）、横滚是滚转率指令（杆回中滚转率归零、自动压平 —— 这就是 A320「松杆不滚」的由来）；Alternate / Direct 作为降级底线（Direct 就是最早的开环直连）。② <b>保护</b>：过载 +2.5/−1g、俯仰 −15°/+30°、坡度 67° 限幅（超 33° 自动回中）、迎角 α-prot/α-floor、高速 Vmo 保护 —— 这才是「A320 不会失速/过载」的核心。③ <b>6-DOF 简化动力学</b>：A320 量级的惯性/翼面积/气动导数（升力斜率对齐 aero.js 面板法的断面解），纵向+横侧解耦的小扰动积分器，迎角、侧滑、三轴角速度、坡度、航向都是积分出来的，不是脚本写的。④ <b>接入</b>：舵面偏度不再等于侧杆输入，改吃 FBW 法则输出（`applyFlightControls` 里副翼/升降舵/方向舵读 `FBW.readout().surfaces`）；PFD 的姿态球读真实俯仰/坡度/航向；FMA 顶行实时报 `NORMAL LAW / ALTN LAW / DIRECT LAW` 与 `A.FLOOR`；flightRig 的整机姿态由闭环驱动。⑤ <b>交互</b>：按 <b>B</b> 进入自由飞行（与关键帧演示互斥），拉杆抬头、压杆滚转、蹬舵偏航，松杆自动回平，顶杆过载被保护压住。断链演示：`FBW.failRedundancy()` 依次降级 Normal→Alternate→Direct。验收：闭环自检（拉满杆 2s 抬头 14.5°/nz 2.21g、持续拉满俯仰夹在 30°、右压杆滚 35.8° 松杆回平 6.5°）、体检 15 项全通过、draw call 1514。</span></li>
+            <li><b>BUILD 22 · 系统因果链</b><span>这一版补的不是外形，是「为什么会这样」。① <b>外部灯</b>：翼尖红/绿、尾锥白、机背机腹防撞、尾锥与翼尖频闪、翼根着陆灯、前起滑行灯、平尾 LOGO 灯，共 12 个灯体。它们分四组时序，不是一起亮：航行灯常亮；防撞信标 1.18 s 一闪、机背机腹差半个周期；频闪 1.6 s 连闪两下（25 ms 亮 / 37 ms 灭 / 25 ms 亮）—— 单闪看起来就是另一个信标，双闪才是「频闪」；着陆灯只在滑行与落地阶段开。灯体只有 5 cm，50 m 外不足一像素，真正让它「亮」的是加色混合的光晕精灵（toneMapped 关、depthTest 开着，被翼面和机身挡住时真的被挡住）。② <b>夜航模式</b>：白天其实看不见灯，所以做了一套独立的夜间照明参数（半球光 .30→.045、主光 1.85→.13、曝光 1.02→.86、雾 .0068→.0125），按 dt×6 插值过渡约半秒；舷窗亮窗比例从 1/19 提到 1/5，夜里才像「客舱亮着」。③ <b>驾驶舱六屏</b>：PFD×2 / ND×2 / ECAM×2，每块一张 CanvasTexture，12 Hz 重绘。PFD 有姿态球、滚转刻度与坡度指针、黑芯黄边飞机符号、速度带/高度带、FMA、HDG/GEAR；ND 有罗盘刻度、距离环、洋红航向线、青色航路点；ECAM 左是 N1 竖条与备忘录，右是 GREEN/BLUE/YELLOW 三套液压的压力圈（A320 与 737 最关键的差别之一：三套独立液压，不是两套）。④ <b>因果链</b>：屏上读数不再写死，直接吃 hydSolve()/elecSolve()。关掉两台发动机 → 绿蓝系统归零、N1 变琥珀色 XX → 蓝系统失压触发 <b>RAT 冲压空气涡轮</b> 自动展开（收放臂竖直、舱门后铰下翻、三叶桨迎风起转）→ 蓝系统回升、RAT 轴上的应急发电机点亮应急汇流条（只喂 ESS，绝不上主 AC 汇流条）→ ECAM 备忘录依次亮出 HYD BLUE RAT / RAT OUT / EMER GEN ON RAT。判断「要不要展开」用 hydSolve(true) 的原始值，否则蓝系统会被自己补起来的压力喂回去来回抽搐。⑤ <b>燃油重心</b>：先烧中央油箱 → 重心后移，面板直接给出 %MAC 与推荐的 THS 配平角。⑥ 顺手合批：RAT 从 14 个网格并到 8 个，驾驶舱 12 个按键并成 1 个。验收：draw call 1512（预算 1560，其中外部灯 14 次是独立闪烁的必要成本）、体检 15 项全通过。</span></li>
+            <li><b>BUILD 21 · 金属质感</b><span>机身原来是"哑光白塑料"。挖下去发现根子在<b>环境贴图</b>：场景用的是一张 canvas 渐变（#132a35 → #010304），8 bit 顶死在 1.0，PMREM 出来的镜面项只有 0.05 量级，蒙皮把 roughness 调到多低都只是一块哑面。① 环境改成 <b>Float32 等距柱状 HDR 影棚</b>：底色压到接近黑（天顶 0.019），再放几块增益 3~4 的柔光箱和一圈增益 10 的窄灯条 —— 金属读的是"反射里的明暗对比"，房间铺成均匀的灰，反射出来就是漫反射，那正是塑料。灯条半高不能太窄：37 m 机身铺 800 px、1 px≈9 cm，圆柱上反射仰角每像素扫过约 4°，1° 的灯条在远景里连一个像素都占不到。② 喷漆蒙皮整族换成 <b>MeshPhysicalMaterial</b>：metalness .34、roughness .17、清漆 0.9 / 清漆粗糙度 0.07、envMapIntensity 1.25，再加一张 ±8% 的"橘皮"粗糙度贴图 —— 完全均匀的镜面反光边缘太干净，像注塑件，真机漆面那层橘皮会让高光边缘轻微抖动。0.34 是试出来的：低于 0.25 读成白塑料，高于 0.55 白色涂装会整体发灰成裸铝。③ 裸露金属件全部上调（起落架支柱 .84/0.22、镀铬杆 .96/0.10、进气道唇口 .96/0.12、风扇前缘 .92/0.18）。④ 风挡玻璃原来是 metalness .95 配近黑底色 = 一块<b>黑镜子</b>：金属的反射会被基色相乘，底色一黑，反射全被吃掉，六块玻璃在暗棚里读成六个破洞。改成电介质（metalness 0 + 全清漆 + 菲涅耳），并把窗框与玻璃的外贴量从 20/28 mm 拉到 44/56 mm，掠射角下不再和蒙皮绞在一起。⑤ 灯光跟着重配：半球光 .46 → .30（它是最均匀的一层，太强会把环境反射的明暗对比抹平），主光 1.52 → 1.85，曝光 .91 → 1.02。验收：1200×800 下 54 fps、draw call 1498（未变）、着色器 30 个；体检 15 项全通过。</span></li><li><b>BUILD 19 · 起落架机构</b><span>三组起落架按 A320 的真实机构补齐并做成完整收放循环。① 主起落架：加<b>上位锁</b>（支柱后侧滚轮 + 舱顶钩爪 + 回位弹簧 + 锁到位微动开关）、把侧撑杆改成<b>双段肘节</b>并挂两根<b>下位锁拉簧</b>和<b>解锁作动筒</b>、加一根<b>阻力撑杆</b>（翼盒前梁 → 支柱前侧），收放作动筒从「两端都挂在耳轴上」改成<b>一端固定翼盒、一端抱支柱</b>（行程 0.32 m，看得出它把腿推上去）；② 前起落架：加<b>上位锁</b>（滚轮 + 舱顶锁钩）、阻力撑杆的<b>两根拉簧 + 解锁作动筒</b>、<b>舱顶收放作动筒</b>（行程 0.75 m，收起时缩回把腿拉进机头）；③ <b>收放</b>：主起落架上收角从 91.7° 加到 102°，靠外侧那只轮胎原来转过 90° 反而往下沉 0.33 m，收起后从机腹下能看见半只轮子 —— 现在整组轮子进到机身轮廓以内（余量 405 mm）；④ 舱门推倒重做：每侧改成<b>一整片平板门</b>（原来切两段、展开是四条百叶窗），铰在舱口外侧，放下时贴支柱外侧垂着、收起时摆回与包底齐平，并配门作动筒；⑤ 舱口加宽到 0.92 m、去掉原来那圈 45×50 的「窗框」，抬头能看见舱内的长桁、顶板和锁钩；⑥ 安全销飘带缩到 0.34×0.12（原来 0.62×0.21，比轮子还宽）。体检：三组触地 0 mm、左右镜像 0 mm、收起余量 405 mm、越界 0 个。</span></li><li><b>BUILD 19 · 穿模修复</b><span>收起状态从机腹下面看，舱门是"一块深蓝的洞 + 几条从门里戳出来的蓝条"。查下来是三件事叠在一起：① 门板 clone 的是机腹的深蓝蒙皮（0x102a42），贴在浅灰的整流包上当然读成一个开着的洞；② 门板横向取的是"铰链边→自由边"的一条直线弦，而包底在舱口中线处比这条弦低 100 mm —— 关上的门凹进包底一个拳头，门上的折边、加强筋、作动筒接头又都按固定 y 摆在门内侧，被这块斜板切成一条条露在门外的长条；③ 舱腔内两道纵向长桁长 1.10 m、两端伸到开口以外，外侧端在包肩上比包底低 20 mm；舱口前后两道唇边正好落在门的边线上，门板到边就断，唇边 22 mm 的立面也就露了出来。现在门板改成<b>整流包的曲面片</b>（逐点取包底，关闭时与包齐平、同色），门内衬与筋条用同一张曲面的薄带生成并关掉投影（投影贴图一个 texel 约 37 mm，内衬只离门板 24 mm，会在门上烙出 40 mm 见方的假方块），长桁收到 0.84 m 并抬到 yTop−0.26，唇边向舱内退 50 mm、抬到 yTop−0.36，铰链销按所在站位的包底高度上抬 58 mm，下位锁的微动开关与线束也一并收回包内（原来开关下半截探出包底 21 mm）。收起抬升 45 → 75 mm，轮胎不再低于包底。验收方式换了：不再靠截图目测，而是对齿轮包内每个零件的顶点从相机打射线，只有"第一次命中的就是它自己"才算可见 —— 六个机位（后下、正下、平视、前下、贴腹、侧后）跑下来，收起位可见的只剩门板与整流包本身。</span></li><li><b>BUILD 18</b><span>翼尖涡、垂尾涡、平尾涡、后缘涡面全部改成<b>粒子</b>画，不再用带子/线。每颗粒子是一个"被染色的空气微团"：沿轴的位置分层抽样、相位贴在几条螺旋线上（±0.44 rad 散开），所以整束看得出旋转；位置每帧由涡的几何重算 —— 半径 = 0.58·r_c(s)、相位 = ∫ω ds/V、轴按 −Γ/(2πb) 下沉，都还是原来那套算出来的东西，只是把"绳子"换成了一颗颗点。亮度按 (1−u)^0.28 递减、最前面 8% 快速收一下：粒子从翼尖生出来不突兀，往下游自然摊薄（涡量没少，是核在扩散）。颜色整体调淡（加色混合下粒子靠自身 RGB 撑亮度，给饱和青会在核心处叠成死白），束长从 40 m 缩到 19 m（约半个翼展）—— 画线时不够长会看不出结构，粒子够密了就不需要那么长。粒子是圆形软点（smoothstep 化开边缘），尺寸按"世界尺寸/视距"投影并夹在 2.3~9 px，近处不会变成大圆球。</span></li><li><b>BUILD 17</b><span>把升力斜率那笔"偏大 18%"查到底了。结论是：<b>它不是定标误差，是三个真 bug 加一次拿错参照</b>。① 后缘从来没有真正闭合 —— NACA 厚度公式用的是开口后缘系数（−0.1015），配上一句 `if (u>=1) return 0` 硬截断，倒数第二个点还有 1.6 mm 厚度、后缘突然塌到 0，最后一块面元切向变成 (0.39,−0.92)，几乎垂直弦线；而 Kutta 条件恰好取在它中点上，测到的根本不是后缘速度。改用闭合后缘系数（−0.1036，yt(1)=0 自然收敛）后，这块陡面元消失。② 表面速度漏了涡的自身项：常值源面元在自身中点的法向跳跃 ±σ/2 确实不该算，但常值涡面元在自身中点的切向速度 ∓γ/2 正是涡片两侧的速度跳跃，是表面速度的一部分。漏掉它整片速度场恒定平移 γ/2 —— 上表面被压慢、下表面被加快，画出来是<b>负升力</b>（后缘上表面 0.60V、下表面 0.78V），而 `cl=-2γ·perim` 的负号又把它翻成正数，两个错互相掩盖了整整一版。补齐后上表面 1.80V、下表面 1.04V、吸力峰 Cp_min=−2.31，与 XFOIL 无粘解对得上。③ Kutta 那一行同时漏了后缘两块面元<b>互为对方</b>的影响和它们<b>自身</b>的 −γ，补回后 `|Vt上+Vt下|` 从 γ 量级（−0.18）降到 6e-16，后缘真正等压。④ 剩下的 12% 是<b>参照拿错了</b>：2πα 是零厚度平板的结果，A320 断面有 14.2% 厚，厚度本身就会抬升斜率（Joukowski 的 2π(1+ε) 就是它的闭式解）。同厚度理论值 0.1235/deg，实测 0.1229/deg，差 0.5%。为了让这个判断站得住，自检里加了三个<b>有闭式解的算例</b>做护栏：圆柱 Cp 对上解析解到 2.7e-14、薄翼极限对 2π 是 1.0015、Joukowski 给理论值的 96~98% 且随厚度变化的趋势一致。</span></li><li><b>BUILD 16</b><span>气流改成算出来的，不是画出来的：① 新建 js/aero.js —— Hess–Smith 面板法（N 个常值源面元 + 1 个常值涡 + 后缘 Kutta 条件）解二维翼型断面，得到上/下表面真实的速度分布与 Cp；NACA 对称翼型零升力、薄翼斜率 2πα（实测 +6%，常值面元的正常误差）、驻点 Cp≈1 都对得上。② 3D 翼面流线按面板解的速度沿弦向积分，展向按后掠角漂移，并且**从后缘往前播**：上下表面的流线本来就该在后缘汇成一点，从前往后播必然错开，几十条一起看就是后缘有一道撕开的口子。③ 尾流不再手调：后缘之后是自由涡片，涡片是物质面、法向零穿流，所以不能拿离散涡丝的 1/r 去积它自己的场（上一版就这么做，尾迹一路往上飘 0.8 m —— 那是负升力）。改成两个翼尖涡（Γ0，Rankine 涡核，强度和位置按 Γ0=4L/ρVπb 算）：两涡之间是下洗 −Γ0/(2b)（椭圆载荷的经典结果，Anderson 5.3.1），翼尖外侧是尖上洗；涡片因此整体下沉、两边被卷进去，就是 Van Dyke《An Album of Fluid Motion》里烟线从后缘向外张开汇进翼尖涡的样子。④ 断面图的尾迹去掉硬边描线、改成竖向渐变 + 1/√x 强度衰减（自相似尾流的标度律），后缘那个"极细三角楔子"没有了。</span></li><li><b>BUILD 15</b><span>① 修掉一处把 side 乘了两遍的坐标 bug：襟翼滑轨整流罩、翼根着陆灯座和灯罩原来算成了 side * st.x，而 st.x 本身已经带过 side —— 结果左翼的三个滑轨罩、灯座、灯罩全部画到右翼位置上，左翼底下是空的、右翼底下叠了两套；现在左右各 8 个罩体严格镜像（误差 2.6 mm）；② 新增模型体检器（audit.js + run-audit.js）：一次跑完落地高度、左右镜像、收起间隙、舱门下摆、越界、涡核起点与 draw call 预算，出数字报告并与上一次逐项 diff；③ 体检器自身也修了三个量错的地方 —— 把收放压缩量当成 1（等于把腿压短 75 mm）、把隐藏的安全销旗算进包围盒（假报探出 365 mm）、把机窗的实例化几何当成原点白板；现在同一份代码两次跑结果一致。</span></li><li><b>BUILD 14</b><span>主起落架整条腿后移 1.57 m：从 u≈0.30 的前梁站位挪到后梁站位（z −3.03 → −4.60），液压支线、刹车管、保险销、整流包内的梁与框全部跟着走；舱门推倒重做 —— 原来那两片贴着翼根横着悬空的搁板其实是按曲面偏移的门片，角度与站位都还是腿搬走之前的老值，现在改成铰在舱口内缘的两扇真门，放下时下摆 84° 贴着支柱内侧，收起时摆回与包底齐平把舱口盖住；扭力臂膝点向外鼓出 0.40 m，整流包前后加端盖，侧撑杆加粗到 58/50 mm。</span></li><li><b>BUILD 13</b><span>翼尖涡系重算（环量守恒 + Lamb–Oseen 剖面 + 涡核 √s 扩散 + 后缘涡面卷起）；机翼缝翼滑轨整流罩、防滑走道、放沉淀阀；FLIGHT 面板「直达巡航」（G 键）。</span></li>
+            <li><b>21 个可交互总成</b><span>雷达罩、三段机身、机翼、翼梢小翼、发动机、起落架、尾翼、APU 与客舱模块。</span></li>
+            <li><b>程序化外形</b><span>机身放样、翼型、发动机短舱、窗带与机翼面板线均由几何生成。</span></li>
+            <li><b>动力核心</b><span>选中发动机即进入半剖短舱；可点选或切换风扇、LPC、10 级 HPC、环形燃烧室、HPT、7 级 LPT 与双转子轴系，支持核心拆分、N1/N2 读数与外部反推套筒。</span></li>
+            <li><b>起落架机构</b><span>减震支柱压缩/回弹、前轮转向与作动筒联动、侧撑杆与下位锁、刹车组件、舱门开合与收放循环；保险销参与地面锁定互锁。</span></li>
+            <li><b>飞行控制面</b><span>机翼后缘的副翼与内外襟翼、翼上三块扰流板、平尾升降舵、垂尾方向舵都是绕各自铰链轴的独立活动面；可逐面滑杆驱动、切换巡航/起飞/着陆构型，或跑一遍控制自检。</span></li>
+            <li><b>电力系统雏形</b><span>底部 ELEC 打开电源分配面板：两台发动机驱动发电机、APU 发电机、双电池经汇流条与 TRU 供配电，支持发动机/APU/电池/汇流条断开组合，母线状态与 3D 元件同步。</span></li>
+            <li><b>液压系统雏形</b><span>底部 HYD 打开 Green / Blue / Yellow 三套回路的压力面板：发动机泵、电动泵与 PTU 可切换，3D 视图用彩色管路、泵、蓄能器和油箱标示系统在机体中的位置。</span></li>
+            <li><b>燃油系统</b><span>底部 FUEL 打开三油箱面板：左右机翼油箱与中央油箱、四个供油泵、交输活门与地面单点加油（可看油量逐格升到满位），3D 视图用半透明"油面切片"表达油量，低油量转琥珀色。</span></li>
+            <li><b>蒙皮与结构</b><span>机身蒙皮按世界尺寸铺面板线与铆钉，检修口盖、静压孔、迎角叶片、总温探头与各类天线贴在曲面上；打开 X-RAY 或拆解后，能看到每 0.53 m 一道的环形框、24 根长桁，以及机翼的 24 片翼肋、前后梁与纵向加强条。</span></li>
+            <li><b>可操作舱门</b><span>底部 DOORS 打开舱门面板：四个客门与两个货舱门各自独立开合，门板、把手、铰链整体绕铰链外摆约 1.2 秒；机身开口用深色内衬与客舱暖光示意，不切割蒙皮。翼上出口保持关闭。</span></li>
+            <li><b>地面服务</b><span>同一面板里的 GROUND SERVICE 会把前左登机梯、前货舱装载机与 LD3 集装箱、地面电源车与电缆、轮挡与锥桶摆到机边，并自动打开对应的两扇门。</span></li>
+            <li><b>客舱与驾驶舱</b><span>客舱补上行李架门缝与锁扣、扶手、安全带、座位号、窗框与遮光板、厨房台面；驾驶舱补上遮光罩、四块显示器的边框与按键、中央台推力手柄、侧操纵台与顶板按键。</span></li>
+            <li><b>起飞与降落</b><span>底部 FLIGHT 打开飞行演示：起飞剖面 40 秒（松刹车滑跑 → 抬轮 → 爬升 → 巡航），降落剖面 36 秒（放轮放襟翼进近 → 拉平接地 → 扰流板与反推 → 滑跑停住）。机体沿跑道加速时会按真实时序收放起落架、襟翼缝翼、扰流板与反推，仪表条同步给出指示空速、气压高度、俯仰、迎角与相对气流。</span></li>
+            <li><b>机翼气流与断面图</b><span>飞行时风贴着机翼表面走：上表面向外侧甩、带轻微湍动，离地且空速足够后两侧翼梢卷出翼尖涡 —— 涡用<b>粒子</b>画：每颗粒子都是"被染色的空气微团"，沿涡面螺旋前进（相位按 ∫ω ds/V 积出来，所以近处拧得紧、下游被拉成缓螺旋），涡核按 √s 扩散 —— 束越往下游越粗、也越淡。整条束只留约 16 m（半个翼展），不拖成一条长尾巴；后缘脱出的涡面粒子在一个弦长内卷进翼尖涡。底部 WING FLOW 会打开左下角的 A-A 断面图 —— 用真实翼型算的二维流场，气流在前缘分成上下两路，上表面贴面加速（流线被压密、光带跑得更快），下表面减速，到后缘重新汇合并向下偏。迎角随飞行姿态实时变化，流线跟着重算。</span></li>
+            <li><b>轻量拆解</b><span>分层爆炸、X-RAY 透视、选择聚焦、7 秒整机拆解序列与 7 步导览。</span></li>
+          </ul>
+        </div>
+        <div class="help-block help-block-wide">
+          <span class="help-label">REFERENCE / 公开资料来源</span>
+          <div class="source-list" id="sourceList"></div>
+          <p class="help-disclaimer">独立、非官方的可视化研究。尺寸与公开参数参考 Airbus / EUROCONTROL / CFM 的公开资料；内部结构、部件分块与视觉比例经过艺术化处理，不构成维修、训练或工程依据。</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="./vendor/three.min.js"></script>
+  <script src="./js/data.js?v=156"></script>
+  <script src="./js/aero.js?v=156"></script>
+  <script src="./js/fbw.js?v=156"></script>
+  <script src="./js/model.js?v=156"></script>
+  <script src="./js/app.js?v=156"></script>
+</body>
+</html>

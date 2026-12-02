@@ -1,0 +1,517 @@
+(function () {
+  'use strict';
+
+  const CATEGORY_LABEL = {
+    airframe: '机体',
+    propulsion: '动力',
+    systems: '系统',
+    gear: '起落架'
+  };
+
+  const CATEGORY_EN = {
+    airframe: 'AIRFRAME',
+    propulsion: 'PROPULSION',
+    systems: 'SYSTEMS',
+    gear: 'GEAR'
+  };
+
+  const parts = [
+    {
+      id: 'radome',
+      no: '01',
+      name: '雷达罩',
+      en: 'RADOME',
+      cat: 'airframe',
+      accent: '#8ce8f2',
+      role: '气动端盖 / 气象雷达整流罩',
+      summary: '机头最前端的复合材料整流罩，包裹气象雷达天线，同时构成机身气动外形。',
+      description: 'A320 的雷达罩采用可开启的铰链或快卸结构，维修时可整体打开。它不承压，只承担气动整流与雷达透波任务。',
+      specs: [['材料', 'GFRP / 透波复材'], ['功能', '气象雷达整流'], ['维护', '铰链式快卸']],
+      anchor: [0, 4.45, 17.7],
+      labelSide: 'right',
+      internal: false,
+      explode: [0, 3.2, 16.5],
+      view: { theta: 0.32, phi: 1.16, radius: 17 }
+    },
+    {
+      id: 'fuselage-front',
+      no: '02',
+      name: '前机身',
+      en: 'FWD FUSELAGE',
+      cat: 'airframe',
+      accent: '#8ce8f2',
+      role: '驾驶舱段 / 前段承力筒',
+      summary: '从驾驶舱到前服务门之间的增压筒段，容纳驾驶舱、前盥洗室与前货舱门区域。',
+      description: '前机身与中机身通过对接框和纵向接头连接。机身蒙皮、长桁与框架共同承担增压载荷和飞行弯曲载荷。',
+      specs: [['筒径', '3.95 m'], ['增压', '等截面筒段'], ['舱门', '前服务门 / 前货舱门']],
+      anchor: [-1.55, 5.9, 13.4],
+      labelSide: 'left',
+      internal: false,
+      explode: [0, 5.8, 10.5],
+      view: { theta: -0.7, phi: 1.05, radius: 22 }
+    },
+    {
+      id: 'fuselage-center',
+      no: '03',
+      name: '中机身',
+      en: 'CENTRE FUSELAGE',
+      cat: 'airframe',
+      accent: '#8ce8f2',
+      role: '客舱 / 翼身连接核心',
+      summary: '机翼与起落架的主要承力区段，上接客舱，下接翼身整流罩与主起落架舱。',
+      description: '中机身是整机载荷最复杂的区域。机翼中央翼盒、主起落架舱、客舱地板梁与增压筒体在这里密集交汇。',
+      specs: [['客舱宽度', '3.70 m'], ['主结构', '翼盒 / 对接框'], ['下结构', '主起落架舱']],
+      anchor: [1.7, 6.1, 2.2],
+      labelSide: 'right',
+      internal: false,
+      explode: [0, 10.5, 0],
+      view: { theta: 0.75, phi: 1.0, radius: 26 }
+    },
+    {
+      id: 'fuselage-aft',
+      no: '04',
+      name: '后机身',
+      en: 'AFT FUSELAGE',
+      cat: 'airframe',
+      accent: '#8ce8f2',
+      role: '后客舱 / 尾段承力筒',
+      summary: '后服务门至尾锥之间的增压段，承载后客舱、后货舱与尾翼连接结构。',
+      description: '后机身逐渐上翘并收束到尾锥。后压力框、尾翼接头与 APU 舱门集中在这一区域，是尾段结构的关键接口。',
+      specs: [['尾锥', '上翘收束'], ['尾翼', '垂尾 / 平尾接头'], ['区域', '后客舱 / 后货舱']],
+      anchor: [-1.45, 6.0, -11.7],
+      labelSide: 'left',
+      internal: false,
+      explode: [0, 5.4, -10.5],
+      view: { theta: -0.7, phi: 1.08, radius: 24 }
+    },
+    {
+      id: 'cockpit',
+      no: '05',
+      name: '驾驶舱',
+      en: 'FLIGHT DECK',
+      cat: 'systems',
+      accent: '#ffb469',
+      role: '双人制飞控 / 航电接口',
+      summary: '双人制驾驶舱，采用电传操纵侧杆与玻璃座舱，是整机的控制与航电接口中心。',
+      description: 'A320 是首款采用电传操纵与侧杆布局的商用客机。驾驶舱内的飞行控制、显示与告警系统通过航电网络连接到机身后部的设备舱。',
+      specs: [['机组', '2 人'], ['操纵', '电传 / 侧杆'], ['显示', '玻璃座舱']],
+      anchor: [0, 5.25, 14.55],
+      labelSide: 'left',
+      internal: true,
+      explode: [0, 2.2, 4.5],
+      view: { theta: 0.8, phi: 1.12, radius: 18 }
+    },
+    {
+      id: 'cabin',
+      no: '06',
+      name: '客舱',
+      en: 'PASSENGER CABIN',
+      cat: 'systems',
+      accent: '#ffb469',
+      role: '单通道 / 3-3 布局',
+      summary: '单通道客舱，典型 3-3 座椅布局，行李架与乘客服务单元沿两侧连续布置。',
+      description: '轻量版只保留具有代表性的座椅排、行李架与客舱地板。真实 A320 客舱会根据航空公司构型变化，座位数与间距并不固定。',
+      specs: [['布局', '3-3 单通道'], ['典型座位', '150–180'], ['舱宽', '3.70 m']],
+      anchor: [0, 5.1, -1.0],
+      labelSide: 'right',
+      internal: true,
+      explode: [0, 0.25, -0.8],
+      view: { theta: 1.12, phi: 1.25, radius: 31 }
+    },
+    {
+      id: 'cargo',
+      no: '07',
+      name: '货舱',
+      en: 'CARGO HOLD',
+      cat: 'systems',
+      accent: '#ffb469',
+      role: '腹舱 / 集装箱装载',
+      summary: '客舱地板下方的增压腹舱，布置标准 LD3-45 集装箱与货物装载系统。',
+      description: 'A320 的腹舱分为前货舱与后货舱，通过右侧货舱门装载。轻量模型用简化的集装箱体块表达货舱空间与地板高度。',
+      specs: [['总容积', '约 37 m³'], ['装载', 'LD3-45 / 散货'], ['舱门', '右侧货舱门']],
+      anchor: [1.0, 2.65, 1.0],
+      labelSide: 'right',
+      internal: true,
+      explode: [0, -0.1, 1.8],
+      view: { theta: 1.18, phi: 1.32, radius: 22 }
+    },
+    {
+      id: 'wing-l',
+      no: '08',
+      name: '左机翼',
+      en: 'PORT WING',
+      cat: 'airframe',
+      accent: '#8ce8f2',
+      role: '主升力面 / 翼盒',
+      summary: '后掠下单翼，内部为中央翼盒与整体油箱；后缘的襟翼、副翼和翼面上的扰流板都是可以独立偏转的活动面。',
+      description: 'A320 的机翼采用超临界翼型与 25° 后掠角。翼盒同时是中央承力结构与整体油箱，翼下吊挂发动机。',
+      specs: [['后掠角', '25°'], ['翼面积', '122.6 m²'], ['控制面', '副翼 / 双段襟翼 / 3 扰流板']],
+      anchor: [-9.7, 4.55, -4.0],
+      labelSide: 'left',
+      internal: false,
+      explode: [-6.5, 2.2, 0.5],
+      view: { theta: -2.4, phi: 1.48, radius: 20 }
+    },
+    {
+      id: 'wing-r',
+      no: '09',
+      name: '右机翼',
+      en: 'STARBOARD WING',
+      cat: 'airframe',
+      accent: '#8ce8f2',
+      role: '主升力面 / 翼盒',
+      summary: '与左翼镜像的主升力面，翼尖安装 2.4 m 高的鲨鳍小翼；选中后可逐面驱动副翼、襟翼与扰流板。',
+      description: '机翼后缘的襟翼用于低速增升，副翼负责滚转操纵。翼尖鲨鳍小翼可降低诱导阻力，改善巡航效率。',
+      specs: [['翼展', '35.80 m'], ['小翼', '2.4 m Sharklet'], ['控制面', '副翼 / 双段襟翼 / 3 扰流板']],
+      anchor: [9.7, 4.55, -4.0],
+      labelSide: 'right',
+      internal: false,
+      explode: [6.5, 2.2, 0.5],
+      view: { theta: 2.4, phi: 1.48, radius: 20 }
+    },
+    {
+      id: 'winglet-l',
+      no: '10',
+      name: '左鲨鳍小翼',
+      en: 'PORT SHARKLET',
+      cat: 'airframe',
+      accent: '#f07a58',
+      role: '翼尖装置 / 减阻',
+      summary: '翼尖上翘的 2.4 m 鲨鳍小翼，用于削弱翼尖涡、降低诱导阻力。',
+      description: '鲨鳍小翼是 A320neo 的显著外部特征，也可改装到部分 A320ceo 上。它通过增加有效翼展改善巡航效率。',
+      specs: [['高度', '2.4 m'], ['收益', '约 4% 燃油改善'], ['材料', '复合材料']],
+      anchor: [-17.75, 5.9, -8.9],
+      labelSide: 'left',
+      internal: false,
+      explode: [-9.4, 4.8, -1.0],
+      view: { theta: -1.05, phi: 1.02, radius: 17 }
+    },
+    {
+      id: 'winglet-r',
+      no: '11',
+      name: '右鲨鳍小翼',
+      en: 'STARBOARD SHARKLET',
+      cat: 'airframe',
+      accent: '#f07a58',
+      role: '翼尖装置 / 减阻',
+      summary: '右翼尖的鲨鳍小翼，与左翼对称布置，是识别 A320neo 的重要特征。',
+      description: '翼尖装置把翼尖涡的强度与位置向外、向上推移，减小诱导阻力。轻量模型只表达外形与涂装。',
+      specs: [['高度', '2.4 m'], ['安装', '翼尖对接'], ['涂装', '高可视度端板']],
+      anchor: [17.75, 5.9, -8.9],
+      labelSide: 'right',
+      internal: false,
+      explode: [9.4, 4.8, -1.0],
+      view: { theta: 1.05, phi: 1.02, radius: 17 }
+    },
+    {
+      id: 'engine-l',
+      no: '12',
+      name: '左发动机',
+      en: 'PORT LEAP-1A',
+      cat: 'propulsion',
+      accent: '#ffb469',
+      role: '高涵道比涡扇 / 120.6 kN',
+      summary: 'CFM LEAP-1A 高涵道比涡扇发动机，短舱吊挂于左翼下方。',
+      description: 'LEAP-1A 采用复合材料风扇叶片与陶瓷基复合材料涡轮部件。选中后进入半剖短舱视角，可逐级查看风扇、增压级、10 级高压压气机、环形燃烧室、高/低压涡轮与双转子轴系。',
+      specs: [['型号', 'CFM LEAP-1A'], ['推力', '120.6 kN'], ['风扇', '约 1.98 m']],
+      anchor: [-5.9, 2.25, -1.5],
+      labelSide: 'left',
+      internal: false,
+      explode: [-3.6, 0.3, 3.4],
+      view: { theta: -0.9, phi: 1.3, radius: 16 }
+    },
+    {
+      id: 'engine-r',
+      no: '13',
+      name: '右发动机',
+      en: 'STARBOARD LEAP-1A',
+      cat: 'propulsion',
+      accent: '#ffb469',
+      role: '高涵道比涡扇 / 120.6 kN',
+      summary: '右翼下的 LEAP-1A 短舱，与左发对称，为 A320neo 的主要动力来源。',
+      description: '两台发动机通过前行李舱后方的翼下吊挂与机翼连接。短舱包含进气道、风扇罩、反推与排气组件。',
+      specs: [['型号', 'CFM LEAP-1A'], ['推力', '120.6 kN'], ['布局', '翼下吊挂']],
+      anchor: [5.9, 2.25, -1.5],
+      labelSide: 'right',
+      internal: false,
+      explode: [3.6, 0.3, 3.4],
+      view: { theta: 0.9, phi: 1.3, radius: 16 }
+    },
+    {
+      id: 'belly-fairing',
+      no: '14',
+      name: '翼身整流罩',
+      en: 'BELLY FAIRING',
+      cat: 'airframe',
+      accent: '#8ce8f2',
+      role: '翼身融合 / 起落架舱',
+      summary: '机翼与机身下表面的整流结构，覆盖中央翼盒与主起落架舱。',
+      description: '翼身整流罩把机翼与圆形机身之间的干扰区平滑过渡，同时为主起落架舱提供气动与结构包覆。',
+      specs: [['位置', '中机身下表面'], ['功能', '整流 / 舱门'], ['关联', '主起落架舱']],
+      anchor: [0, 2.25, 0.4],
+      labelSide: 'left',
+      internal: false,
+      explode: [0, -0.5, 0.8],
+      view: { theta: 0.2, phi: 1.48, radius: 22 }
+    },
+    {
+      id: 'nose-gear',
+      no: '15',
+      name: '前起落架',
+      en: 'NOSE LANDING GEAR',
+      cat: 'gear',
+      accent: '#7eafe0',
+      role: '双轮 / 前轮转向',
+      summary: '双轮前起落架，带前轮转向与拖行接头，向上收入前机身下方。',
+      description: '前起落架承担较小的静态载荷，但提供地面转向。A320 的前轮转弯由驾驶舱手轮或方向舵脚蹬控制。',
+      specs: [['机轮', '2'], ['转向', '前轮转弯'], ['收放', '前向收入']],
+      anchor: [0, 0.45, 9.1],
+      labelSide: 'left',
+      internal: false,
+      explode: [0, 0.3, 3.8],
+      view: { theta: 2.35, phi: 1.44, radius: 7.2 }
+    },
+    {
+      id: 'gear-l',
+      no: '16',
+      name: '左主起落架',
+      en: 'PORT MAIN GEAR',
+      cat: 'gear',
+      accent: '#7eafe0',
+      role: '双轮 / 主承载',
+      summary: '左主起落架，双轮布局，主减震支柱与侧撑杆收入翼身整流罩。',
+      description: '主起落架承受大部分地面载荷，并通过机翼后梁与机身框把载荷传入主结构。每个主起落架安装双轮。',
+      specs: [['机轮', '2'], ['轮距', '7.59 m'], ['收放', '向内收入']],
+      anchor: [-3.2, 0.45, -3.0],
+      labelSide: 'left',
+      internal: false,
+      explode: [-2.6, 0.4, -1.6],
+      view: { theta: -2.86, phi: 1.40, radius: 7.0 }
+    },
+    {
+      id: 'gear-r',
+      no: '17',
+      name: '右主起落架',
+      en: 'STARBOARD MAIN GEAR',
+      cat: 'gear',
+      accent: '#7eafe0',
+      role: '双轮 / 主承载',
+      summary: '右主起落架，与左主起落架共同承担起飞、着陆与地面滑行载荷。',
+      description: '模型保留主减震支柱、侧撑杆、下位锁、多片刹车、机轮与舱门，并支持减震压缩、前轮转向与收放循环的机构演示。',
+      specs: [['机轮', '2'], ['刹车', '多片碳刹车'], ['收放', '向内收入']],
+      anchor: [3.2, 0.45, -3.0],
+      labelSide: 'right',
+      internal: false,
+      explode: [2.6, 0.4, -1.6],
+      view: { theta: 2.86, phi: 1.40, radius: 7.0 }
+    },
+    {
+      id: 'hstab-l',
+      no: '18',
+      name: '左水平尾翼',
+      en: 'PORT HORIZONTAL STAB',
+      cat: 'airframe',
+      accent: '#8ce8f2',
+      role: '俯仰配平 / 升降舵',
+      summary: '左水平尾翼，为俯仰稳定与配平提供气动力，后缘是升降舵。',
+      description: 'A320 的水平尾翼采用可变安装角，由螺旋作动器驱动，用于随重心变化进行俯仰配平；后缘升降舵在本版是可独立偏转的铰接面。',
+      specs: [['功能', '俯仰配平'], ['后缘', '可动升降舵'], ['驱动', '螺旋作动器']],
+      anchor: [-5.4, 6.6, -15.0],
+      labelSide: 'left',
+      internal: false,
+      explode: [-4.0, 1.5, -2.5],
+      view: { theta: -2.58, phi: 1.44, radius: 14 }
+    },
+    {
+      id: 'hstab-r',
+      no: '19',
+      name: '右水平尾翼',
+      en: 'STARBOARD HORIZONTAL STAB',
+      cat: 'airframe',
+      accent: '#8ce8f2',
+      role: '俯仰配平 / 升降舵',
+      summary: '右水平尾翼，与左侧同步偏转升降舵，控制飞机俯仰。',
+      description: '水平尾翼安装在后机身的侧向接头上，可整体改变安装角。后缘升降舵由铰链组驱动，选中平尾后可用俯仰滑杆或控制自检观察偏转。',
+      specs: [['功能', '俯仰操纵'], ['后缘', '可动升降舵'], ['安装', '可调配平']],
+      anchor: [5.4, 6.6, -15.0],
+      labelSide: 'right',
+      internal: false,
+      explode: [4.0, 1.5, -2.5],
+      view: { theta: 2.58, phi: 1.44, radius: 14 }
+    },
+    {
+      id: 'vtail',
+      no: '20',
+      name: '垂直尾翼',
+      en: 'VERTICAL TAIL',
+      cat: 'airframe',
+      accent: '#f07a58',
+      role: '航向稳定 / 方向舵',
+      summary: '后掠垂直尾翼，内部为多梁盒段，后缘方向舵负责航向操纵。',
+      description: 'A320 的垂尾与后机身通过多个接头连接，方向舵由液压作动器驱动。本版把垂尾在铰链线处切开，方向舵成为独立可偏转的部件。',
+      specs: [['整机高度', '11.76 m'], ['功能', '航向稳定'], ['后缘', '可动方向舵 ±25°']],
+      anchor: [0, 9.2, -16.1],
+      labelSide: 'right',
+      internal: false,
+      explode: [0, 3.8, -3.4],
+      view: { theta: 2.72, phi: 1.42, radius: 15 }
+    },
+    {
+      id: 'apu',
+      no: '21',
+      name: '尾锥 / APU',
+      en: 'TAIL CONE / APU',
+      cat: 'propulsion',
+      accent: '#ffb469',
+      role: '辅助动力 / 尾锥',
+      summary: '尾锥内部安装辅助动力装置，为地面提供电源与引气，并负责启动主发动机。电力系统视图里的 APU 发电机就装在这里。',
+      description: 'APU 位于后机身最末端，排气口在尾锥中心。轻量模型把尾锥与 APU 作为同一个可拆总成处理。',
+      specs: [['功能', '电源 / 引气'], ['位置', '尾锥'], ['排气', '尾锥中心']],
+      anchor: [0, 5.55, -17.7],
+      labelSide: 'left',
+      internal: false,
+      explode: [0, 2.4, -15.0],
+      view: { theta: -0.5, phi: 1.12, radius: 18 }
+    }
+  ];
+
+  const defaultLabels = ['cockpit', 'wing-l', 'engine-l', 'gear-l', 'vtail', 'winglet-r'];
+  const explodedLabels = ['radome', 'cabin', 'cargo', 'wing-r', 'apu', 'engine-r'];
+
+  const tour = [
+    {
+      kicker: '01 / AIRFRAME',
+      title: '一架飞机的<br>结构逻辑',
+      text: 'A320neo 不是一件整体雕塑，而是由可分离的承力框、蒙皮、翼盒与系统舱组合而成。先看整机，再逐层打开。',
+      explode: 0,
+      xray: false,
+      part: null,
+      view: { theta: -0.66, phi: 1.22, radius: 60 },
+      resetView: true
+    },
+    {
+      kicker: '02 / LIFT',
+      title: '机翼如何<br>把升力传进机身',
+      text: '后掠翼把升力集中到翼根，通过中央翼盒与机身对接框传递。翼盒内部同时是整体油箱，翼下还要承受发动机吊挂载荷。',
+      explode: 0.4,
+      xray: false,
+      part: 'wing-l',
+      view: { theta: -1.0, phi: 0.95, radius: 30 }
+    },
+    {
+      kicker: '03 / PROPULSION',
+      title: '两台 LEAP-1A<br>推动整机',
+      text: '高涵道比涡扇把大部分推力交给外涵气流。短舱不仅包裹发动机，也参与进气、反推与噪声控制。',
+      explode: 0.52,
+      xray: false,
+      part: 'engine-l',
+      view: { theta: -0.9, phi: 1.3, radius: 17 }
+    },
+    {
+      kicker: '04 / GROUND',
+      title: '起落架与<br>地面的三次接触',
+      text: '前起落架负责转向，两组主起落架承担主要重量。主起落架向内收入翼身整流罩，前起落架向前收入前机身。',
+      explode: 0.34,
+      xray: false,
+      part: 'gear-l',
+      view: { theta: -0.62, phi: 1.44, radius: 14 }
+    },
+    {
+      kicker: '05 / INTERIOR',
+      title: '增压筒体<br>内部的客舱',
+      text: '客舱位于增压筒体内部，地板下方是货舱，上方是行李架与乘客服务单元。X-RAY 让蒙皮变透明，露出内部空间。',
+      explode: 0.18,
+      xray: true,
+      part: 'cabin',
+      view: { theta: 0.46, phi: 0.55, radius: 27 }
+    },
+    {
+      kicker: '06 / EMPENNAGE',
+      title: '尾翼与 APU<br>收住机身',
+      text: '垂尾与平尾负责航向和俯仰稳定；尾锥内安装 APU，为地面提供电源与引气。尾段同时也是机身增压筒的收束处。',
+      explode: 0.62,
+      xray: false,
+      part: 'vtail',
+      view: { theta: 0.55, phi: 1.05, radius: 25 }
+    },
+    {
+      kicker: '07 / OPEN AIRFRAME',
+      title: '把整架飞机<br>拆成可阅读的层次',
+      text: '机身筒段让出空间，机翼、发动机与起落架向外展开。你现在看到的是轻量版的 21 个总成，每一块都可以单独选中，再展开它内部的结构与机构。',
+      explode: 1,
+      xray: false,
+      part: null,
+      view: { theta: -0.66, phi: 1.08, radius: 88 },
+      resetView: true
+    }
+  ];
+
+  const engineModules = [
+    { id: 'all', name: '全部核心', en: 'ALL CORE MODULES', z: -1.0, radius: .95, summary: '显示完整的双转子核心：风扇、压气机、燃烧室、涡轮与轴系。' },
+    { id: 'fan', name: '风扇', en: 'FAN', z: 1.02, radius: 1.12, summary: '18 片宽弦复合材料风扇叶片，负责产生大部分外涵推力。', specs: [['叶片', '18 片'], ['直径', '约 1.98 m']] },
+    { id: 'lpc', name: '低压压气机', en: 'LPC / BOOSTER', z: .02, radius: .82, summary: '三级增压级，位于风扇后方，为高压压气机提供预压缩气流。', specs: [['级数', '3 级'], ['转子', '低压转子 N1']] },
+    { id: 'hpc', name: '高压压气机', en: 'HPC', z: -1.06, radius: .65, summary: '10 级高压压气机逐级压缩空气，出口空气进入环形燃烧室。模型按 10 级布置，叶片为参数化扭转叶片。', specs: [['级数', '10 级（代表性）'], ['转子', '高压转子 N2']] },
+    { id: 'comb', name: '环形燃烧室', en: 'ANNULAR COMBUSTOR', z: -1.85, radius: .7, summary: '燃油喷嘴把燃料喷入环形火焰筒，与高压空气混合燃烧，驱动下游涡轮。', specs: [['形式', '环形'], ['喷嘴', '18 个']] },
+    { id: 'hpt', name: '高压涡轮', en: 'HPT', z: -2.28, radius: .58, summary: '两级高压涡轮从高温燃气中提取能量，通过高压轴驱动高压压气机。热端部件使用分级高温材质。', specs: [['级数', '2 级'], ['材料', '高温合金 / CMC']] },
+    { id: 'lpt', name: '低压涡轮', en: 'LPT', z: -2.88, radius: .68, summary: '7 级低压涡轮驱动风扇与低压压气机，通过低压轴与风扇相连。模型按 7 级布置并带涡轮后机匣。', specs: [['级数', '7 级（代表性）'], ['转子', '低压转子 N1']] },
+    { id: 'shaft', name: '双转子轴系', en: 'LP / HP SHAFTS', z: -2.0, radius: .3, summary: '同心的低压与高压轴把风扇/低压涡轮、高压压气机/高压涡轮分别连接成两个独立转子。', specs: [['结构', '双转子 / 同心轴'], ['附件', '附件齿轮箱']] }
+  ];
+
+  const gearModules = {
+    nose: [
+      { id: 'all', name: '全部', en: 'ALL COMPONENTS', group: null, summary: '双轮前起落架总成：转向、减震、扭矩、阻力撑杆、上位锁与地面锁定系统。' },
+      { id: 'strut', name: '减震支柱', en: 'SHOCK STRUT', group: 'strut', summary: '双腔油气减震支柱，吸收着陆与地面滑行冲击。用压缩行程滑杆可观察活塞收进外筒。', specs: [['形式', '油气式'], ['演示行程', '约 0.13 m']] },
+      { id: 'steer', name: '转弯系统', en: 'STEERING', group: 'steer', summary: '转向作动筒通过转向套筒带动前轮绕垂直轴偏转，活塞杆随转向伸出/缩回。', specs: [['控制', '前轮转弯'], ['范围', '±30° 演示']] },
+      { id: 'torque', name: '扭矩臂', en: 'TORQUE LINK', group: 'torque', summary: '扭矩臂连接支柱外筒与活塞杆，防止活塞杆相对外筒转动。', specs: [['形式', '剪式连杆'], ['作用', '传递扭矩']] },
+      { id: 'drag', name: '阻力撑杆', en: 'DRAG BRACE', group: 'drag', summary: '双段阻力撑杆从舱后隔框斜拉到支柱，承受前后向载荷；撑杆下位锁定后由两根拉簧压向过死点，解锁作动筒反向拉一下才能回收。', specs: [['结构', '双连杆 + 下位锁'], ['作用', '纵向支撑']] },
+      { id: 'uplock', name: '上位锁', en: 'UPLOCK', group: 'uplock', summary: '支柱上端的滚轮在收起时滚进舱顶锁钩，机械锁住起落架；放下位钩爪张开等待，是「起落架真的收上去了」的机械证据。', specs: [['形式', '滚轮 + 钩爪'], ['位置', '舱顶前框']] },
+      { id: 'pin', name: '保险销', en: 'SAFETY PIN', group: 'pin', summary: '地面维护保险销防止起落架意外收起。插入时可见红色 REMOVE BEFORE FLIGHT 飘带；下方按钮可插拔。', specs: [['颜色', '红色警示'], ['用途', '地面锁定']] },
+      { id: 'wheels', name: '前轮', en: 'NOSE WHEELS', group: 'wheels', summary: '双前轮组件，带轮毂、刹车盘与拖行接头。', specs: [['机轮', '2'], ['转向', '随动']] }
+    ],
+    main: [
+      { id: 'all', name: '全部', en: 'ALL COMPONENTS', group: null, summary: '主起落架总成：减震、侧撑、下位锁、上位锁、收放作动与刹车组件。' },
+      { id: 'strut', name: '减震支柱', en: 'SHOCK STRUT', group: 'strut', summary: '主减震支柱与镀铬活塞杆承受主要地面载荷，内部为油气减震结构。压缩行程可调。', specs: [['形式', '油气式'], ['演示行程', '约 0.16 m']] },
+      { id: 'brace', name: '侧撑杆', en: 'SIDE BRACE', group: 'brace', summary: '上、下侧撑杆与阻力撑杆把侧向、纵向载荷传回翼盒；收放作动筒一端固定在翼盒上，把整条腿推上去。', specs: [['结构', '双连杆'], ['作用', '侧向支撑']] },
+      { id: 'lock', name: '下位锁', en: 'DOWNLOCK', group: 'lock', summary: '下位锁在起落架放下到位后机械锁定：两根拉簧把肘节压向过死点，锁连杆顶死，避免支柱在载荷下回折。', specs: [['形式', '肘节 + 拉簧'], ['指示', '地面锁定']] },
+      { id: 'uplock', name: '上位锁', en: 'UPLOCK', group: 'uplock', summary: '支柱后侧的滚轮在收起时滚进舱顶锁钩，钩爪由回位弹簧压紧、作动筒开锁；钩旁带锁到位微动开关。', specs: [['形式', '滚轮 + 钩爪'], ['位置', '舱顶后框']] },
+      { id: 'brake', name: '刹车组件', en: 'BRAKE ASSEMBLY', group: 'brake', summary: '多片碳刹车与刹车作动组件安装在机轮轮毂内，提供地面减速。', specs: [['形式', '多片碳刹车'], ['机轮', '2']] },
+      { id: 'pin', name: '保险销', en: 'SAFETY PIN', group: 'pin', summary: '地面保险销穿过下位锁区域，防止起落架在地面维护时意外动作。', specs: [['颜色', '红色警示'], ['用途', '地面锁定']] },
+      { id: 'wheels', name: '主轮', en: 'MAIN WHEELS', group: 'wheels', summary: '双主轮、轮毂与刹车盘总成。', specs: [['机轮', '2'], ['轮距', '7.59 m']] }
+    ]
+  };
+
+  const sources = [
+    { name: 'EUROCONTROL · A20N 性能与尺寸', url: 'https://learningzone.eurocontrol.int/ilp/customs/ATCPFDB/details.aspx?ICAO=A20N&ICAOFilter=A20N', tag: 'A20N' },
+    { name: 'Airbus · A320neo 家族', url: 'https://www.airbus.com/en/products-services/commercial-aircraft/passenger-aircraft/a320-family', tag: 'AIRBUS' },
+    { name: 'CFM · LEAP 发动机系列', url: 'https://www.cfmAeroengines.com/leap', tag: 'CFM' },
+    { name: 'Airbus · A320 飞机特性资料', url: 'https://www.aircraft.airbus.com/en/services/enhance/airport-compatibility/aircraft-characteristics', tag: 'ACAP' }
+  ];
+
+  window.A320_DATA = {
+    meta: {
+      name: 'A320neo',
+      model: 'A320-200N',
+      build: 'DEEP SYSTEMS BUILD / 12',
+      generated: 'PROCEDURAL AIRFRAME',
+      tagline: '单通道 / 双发 / 低翼',
+      description: '一个由代码生成的轻量级机体研究。'
+    },
+    overviewSpecs: [
+      ['长度 LENGTH', '37.57', 'm'],
+      ['翼展 SPAN', '35.80', 'm'],
+      ['高度 HEIGHT', '11.76', 'm'],
+      ['最大起飞重量 MTOW', '79.0', 't'],
+      ['航程 RANGE', '6,482', 'km'],
+      ['动力 POWER', '2 × LEAP-1A', '']
+    ],
+    parts: parts,
+    categories: CATEGORY_LABEL,
+    categoriesEn: CATEGORY_EN,
+    defaultLabels: defaultLabels,
+    explodedLabels: explodedLabels,
+    engineModules: engineModules,
+    gearModules: gearModules,
+    tour: tour,
+    sources: sources
+  };
+})();

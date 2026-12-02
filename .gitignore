@@ -1,0 +1,37 @@
+# ---- 调试工具与历史截图（数百 MB，绝不入库）----
+.wb-tools/
+
+# ---- 内部交接文档（不外发）----
+A320_WORKBUDDY_HANDOFF.md
+A320_BUILD05_6H_WORKBUDDY.md
+
+# ---- 未被 README 引用的临时预览图 ----
+preview-aero-section.png
+preview-aero-wake.png
+preview-flight-landing.png
+preview-vortex-close.png
+preview-vortex-particles.png
+
+# ---- 历史构建备份 ----
+.backup-*/
+
+# ---- 本地启动脚本 / 日志 ----
+launch.log
+launch.ps1
+
+# ---- 操作系统 ----
+Thumbs.db
+.DS_Store
+desktop.ini
+
+# ---- 编辑器 / IDE ----
+.vscode/
+.idea/
+*.swp
+
+# ---- Node ----
+node_modules/
+npm-debug.log*
+
+# ---- 构建产物 / 缓存 ----
+output/
